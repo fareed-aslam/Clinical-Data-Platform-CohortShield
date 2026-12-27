@@ -28,21 +28,28 @@ Transforms raw synthetic patient CSVs (`patients.csv`, `conditions.csv`, `medica
 
 No patient data is committed to this repository. Download and unzip the Coherent dataset (or any folder with the same 4-CSV layout), then run:
 
-### 1. Install Dependencies
+### 1. Install Dependencies (Backend + React Frontend)
 ```bash
+# Backend (Python + DuckDB + FastAPI)
 python -m venv .venv
-
-# Windows (PowerShell)
-.\.venv\Scripts\Activate.ps1
-# macOS / Linux
-# source .venv/bin/activate
-
+.\.venv\Scripts\Activate.ps1      # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+
+# Frontend (React + TypeScript + Vite + Tailwind)
+cd frontend
+npm install
+npm run build
+cd ..
 ```
 
-### 2. Run Full Pipeline + Verification + Query API
+### 2. Run Full Pipeline + Verification + Web App
 ```bash
 python cli.py --data-dir "/path/to/coherent-clinical-data-csv" --shift-dates --verify-date-shift --run-attacks --serve
+```
+
+For active frontend development with hot reload, run FastAPI on `:8000` and Vite dev server on `:5173` (pre-configured proxy to `/api`):
+```bash
+cd frontend && npm run dev
 ```
 
 What this single command executes:
@@ -156,6 +163,8 @@ curl -X POST http://127.0.0.1:8000/api/query/cohort \
 
 ```text
 ├── cli.py                    # Single-command CLI (--data-dir, --shift-dates, --run-attacks, --serve)
+├── entrypoint.py             # Cloud/Docker entrypoint (supports CLINICAL_DATA_DIR or demo seed)
+├── Dockerfile                # Multi-stage Node 22 + Python 3.12 production container
 ├── ONE_PAGER.md              # 1-page design, limitations, multi-query theory & honest AI log
 ├── requirements.txt          # Python dependencies
 ├── pytest.ini                # Pytest configuration
@@ -165,11 +174,29 @@ curl -X POST http://127.0.0.1:8000/api/query/cohort \
 │   ├── privacy.py            # HMAC-SHA256 pseudonymizer, date shifter, PII leak scanner
 │   ├── pipeline.py           # DuckDB vectorized ETL, rejection audit, research query
 │   ├── differencing_guard.py # Stateful multi-query differencing attack firewall
-│   ├── api.py                # FastAPI aggregate-only Query API
+│   ├── api.py                # FastAPI aggregate-only Query API (serves frontend/dist)
 │   └── attacks.py            # 6-scenario bad-input & privacy attack harness
-├── static/index.html         # Interactive clinical query & lineage dashboard
+├── frontend/                 # React 19 + TypeScript + Vite + Tailwind CSS v4 + Lucide
+│   ├── src/api/client.ts     # Typed REST API client
+│   ├── src/types/clinical.ts # TypeScript domain models
+│   ├── src/components/       # Sidebar, Topbar, StatusTag, CohortFunnelChart, RecordsDonutChart
+│   └── src/pages/            # Overview, CohortQuery, SafetyTests, DataReports, AuditTrail
 └── tests/                    # 21 automated pytest tests
 ```
+
+---
+
+## Deploying Live (Docker — Render / Railway / Fly.io)
+
+Because raw patient CSVs are intentionally excluded from git, the included multi-stage `Dockerfile` builds the React + TypeScript bundle and launches FastAPI via `entrypoint.py`:
+
+```bash
+docker build -t cohortshield .
+docker run -p 8000:8000 cohortshield
+```
+
+- **Render / Railway (Zero-config Live URL):** Connect this GitHub repo → select **Docker** runtime → deploy. With default `COHORTSHIELD_DEMO_SEED=1`, the container automatically seeds an isolated synthetic demo dataset at boot so the live URL works immediately.
+- **Mounting a custom 4-CSV folder:** Pass `-v /path/to/csvs:/data -e CLINICAL_DATA_DIR=/data`.
 
 ---
 

@@ -16,7 +16,9 @@ from typing import Any, Dict, FrozenSet, List, Literal, Optional
 
 import duckdb
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.config import K_ANONYMITY_THRESHOLD
@@ -174,12 +176,23 @@ def create_app(db_path: str | Path = "output/clinical.duckdb") -> FastAPI:
     guard = DifferencingGuard(k_threshold=K_ANONYMITY_THRESHOLD)
 
     app = FastAPI(
-        title="Mini Clinical Data Platform",
+        title="CohortShield — Mini Clinical Data Platform",
         description="Privacy-preserving clinical data warehouse & cohort count API with k-anonymity and live differencing-attack defense.",
         version="1.0.0",
     )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.state.db_path = db_file
     app.state.guard = guard
+
+    dist_dir = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+    assets_dir = dist_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
     def get_conn() -> duckdb.DuckDBPyConnection:
         if not app.state.db_path.exists():
@@ -191,10 +204,12 @@ def create_app(db_path: str | Path = "output/clinical.duckdb") -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     def serve_dashboard():
-        static_file = Path(__file__).resolve().parent.parent / "static" / "index.html"
-        if static_file.exists():
-            return FileResponse(static_file)
-        return {"message": "Mini Clinical Data Platform API. Visit /docs for interactive API."}
+        index_html = dist_dir / "index.html"
+        if index_html.exists():
+            return FileResponse(index_html)
+        return {
+            "message": "CohortShield API running. Build the React frontend (`cd frontend && npm install && npm run build`) or visit /docs."
+        }
 
     @app.get("/api/health")
     def health() -> Dict[str, Any]:
