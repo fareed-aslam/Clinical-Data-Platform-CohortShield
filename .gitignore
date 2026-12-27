@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Clinical Data & Generated DBs (NEVER commit raw/processed patient data)
+data/
+*.csv
+*.zip
+*.duckdb
+*.duckdb.wal
+output/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Node / Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
