@@ -4,17 +4,22 @@ interface RecordsDonutChartProps {
   tableCounts: HealthResponse["table_counts"];
 }
 
+function formatCompactCount(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
+  return n.toLocaleString();
+}
+
 export function RecordsDonutChart({ tableCounts }: RecordsDonutChartProps) {
+  const totalRejected = Object.values(tableCounts).reduce((s, x) => s + x.rejected_rows, 0);
+
   const slices = [
     { name: "Observations", val: tableCounts.observations.clean_rows, color: "#a9dec8" },
     { name: "Medications", val: tableCounts.medications.clean_rows, color: "#f3c8a4" },
     { name: "Conditions", val: tableCounts.conditions.clean_rows, color: "#0d7a8e" },
     {
       name: "Patients & Quarantined",
-      val:
-        tableCounts.patients.clean_rows +
-        tableCounts.observations.rejected_rows +
-        tableCounts.medications.rejected_rows,
+      val: tableCounts.patients.clean_rows + totalRejected,
       color: "#d7cce9",
     },
   ];
@@ -52,7 +57,7 @@ export function RecordsDonutChart({ tableCounts }: RecordsDonutChartProps) {
           />
         ))}
         <text x={cx} y={cy - 4} textAnchor="middle" fontSize="20" fontWeight="700" fill="#111827">
-          {(total / 1e6).toFixed(2)}M
+          {formatCompactCount(total)}
         </text>
         <text x={cx} y={cy + 14} textAnchor="middle" fontSize="11" fill="#8b95a5">
           Total Records

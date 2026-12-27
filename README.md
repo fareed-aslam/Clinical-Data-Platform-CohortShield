@@ -4,7 +4,9 @@ A privacy-preserving clinical data pipeline, audit store, and aggregate Query AP
 
 Transforms raw synthetic patient CSVs (`patients.csv`, `conditions.csv`, `medications.csv`, `observations.csv`) into a normalized, de-identified DuckDB analytical store with **zero silent drops**, **zero PII in any output**, **k-anonymity (refuses counts < 10)**, **HIPAA-style per-patient date shifting**, and a **live multi-query differencing firewall**.
 
-> **Design Doc, Limitations, Multi-Query Analysis & AI Log:** See [ONE_PAGER.md](ONE_PAGER.md)
+- **Live Deployed Preview:** https://cohortshield.onrender.com/ *(runs a memory-safe 600-patient synthetic clinical cohort since raw 340 MB CSVs are not committed; run locally with `--data-dir` on the Coherent dataset to reproduce the full 1.89M-row benchmark below)*
+- **Interactive API Docs (Live):** https://cohortshield.onrender.com/docs
+- **Design Doc, Limitations, Multi-Query Analysis & AI Log:** [ONE_PAGER.md](ONE_PAGER.md)
 
 ---
 

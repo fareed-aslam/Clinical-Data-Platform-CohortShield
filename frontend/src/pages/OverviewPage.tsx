@@ -44,7 +44,7 @@ export function OverviewPage({ health, rq, onNavigate }: OverviewPageProps) {
     },
     {
       value: multiLeft.toLocaleString(),
-      label: "Multi-Unit Lab Conflicts",
+      label: "Unresolved Unit Conflicts",
       action: "View Normalization",
       icon: FlaskConical,
       onClick: () => onNavigate("reports", { reportTab: "rules" }),
@@ -359,7 +359,9 @@ export function OverviewPage({ health, rq, onNavigate }: OverviewPageProps) {
               <span className="text-[28px] font-bold tracking-[-0.03em] text-[#111827] tabular-nums">
                 {health.elapsed_seconds}s
               </span>
-              <span className="text-[12px] text-[#8b95a5]">1.89M rows processed</span>
+              <span className="text-[12px] text-[#8b95a5]">
+                {totalRaw.toLocaleString()} rows processed
+              </span>
             </div>
           </div>
           <svg className="-mx-5 mt-2 block w-[calc(100%+40px)]" viewBox="0 0 320 56" preserveAspectRatio="none">
